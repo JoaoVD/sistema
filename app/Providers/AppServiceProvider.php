@@ -16,7 +16,11 @@ class AppServiceProvider extends ServiceProvider
                 new \Anthropic\Client(apiKey: config('services.anthropic.key'))
             );
         });
-        //
+        $this->app->bind(\App\Services\Messages\FollowUpWriter::class, function () {
+            return new \App\Services\Messages\ClaudeFollowUpWriter(
+                new \Anthropic\Client(apiKey: config('services.anthropic.key'))
+            );
+        });
     }
 
     /**
