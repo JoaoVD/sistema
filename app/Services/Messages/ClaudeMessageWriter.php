@@ -11,18 +11,29 @@ class ClaudeMessageWriter implements MessageWriter
 
     public function __construct(private Client $client) {}
 
-    public function write(array $context): string
+    public static function userPrompt(array $context): string
     {
         $nicho = $context['niche'] === 'petshop' ? 'pet shop' : 'restaurante';
-        $sinais = $context['signals'] ? '- '.implode("\n- ", $context['signals']) : '(nenhum sinal encontrado)';
+        $list = fn (array $items, string $empty) => $items ? '- '.implode("\n- ", $items) : $empty;
+        $nome = ($context['sender_name'] ?? '') !== '' ? $context['sender_name'] : '(não informado: não se apresente pelo nome)';
+        $fatos = $list($context['facts'] ?? [], '(nenhum fato disponível: não elogie nada específico)');
+        $sinais = $list($context['signals'] ?? [], '(nenhum sinal encontrado)');
 
-        $user = <<<TXT
+        return <<<TXT
+        Seu nome: {$nome}
         Estabelecimento: {$context['business_name']} ({$nicho}) em {$context['city']}.
         Expressão de localidade: "{$context['locality']}".
         Variante: {$context['variant']}.
-        Sinais encontrados:
+        Fatos reais sobre o negócio (única base permitida para elogios ou observações):
+        {$fatos}
+        Sinais de que podem precisar de ajuda (mencione no máximo um, com delicadeza):
         {$sinais}
         TXT;
+    }
+
+    public function write(array $context): string
+    {
+        $user = self::userPrompt($context);
 
         $message = $this->client->beta->messages->create(
             maxTokens: 1024,

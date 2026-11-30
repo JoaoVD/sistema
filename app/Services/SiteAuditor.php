@@ -73,8 +73,22 @@ class SiteAuditor
         $result['mobile_viewport'] = (bool) preg_match('/<meta[^>]+name=["\']?viewport/i', $html);
         $result['copyright_year'] = $this->copyrightYear($html);
         $result['third_party'] = $this->thirdParty($url, $html);
+        $result['site_title'] = $this->clean(preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $t) ? $t[1] : null);
+        $result['site_description'] = $this->clean(
+            preg_match('/<meta[^>]+name=["\']description["\'][^>]*content=["\']([^"\']*)/i', $html, $d) ? $d[1] : null
+        );
 
         return $result;
+    }
+
+    private function clean(?string $text): ?string
+    {
+        if ($text === null) {
+            return null;
+        }
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return $text === '' ? null : mb_substr($text, 0, 160);
     }
 
     private function hostMatches(string $host, array $domains): bool

@@ -27,6 +27,7 @@ No `.env`, configure o banco (`DB_CONNECTION=mysql`, `DB_DATABASE`, `DB_USERNAME
 GOOGLE_PLACES_API_KEY=...
 ANTHROPIC_API_KEY=...
 PROSPECT_DAILY_CAP=20
+PROSPECT_SENDER_NAME="João Vitor"
 ```
 
 Depois:
@@ -76,4 +77,4 @@ O arquivo `config/prospect.php` guarda:
 - o limite diário de envios;
 - a lista de sistemas de terceiros que o painel detecta nos sites (Goomer, Anota AI, iFood, SimplesVet etc.). Complete essa lista com os sistemas que você vê na região.
 
-O texto-base das mensagens está em `resources/prompts/message_system.md`.
+O texto-base das mensagens está em `resources/prompts/message_system.md`. As mensagens só elogiam fatos reais (nota e avaliações no Google a partir de 4,0 com 5+ avaliações, bairro, título e descrição do site); sem esses dados, a mensagem fica mais genérica de propósito.

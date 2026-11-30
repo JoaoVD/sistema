@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'sender_name' => env('PROSPECT_SENDER_NAME', ''),
+
     'daily_cap' => (int) env('PROSPECT_DAILY_CAP', 20),
 
     'optout_line' => 'Se preferir não receber mais mensagens minhas, é só responder SAIR.',

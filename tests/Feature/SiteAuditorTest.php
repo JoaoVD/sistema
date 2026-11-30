@@ -103,4 +103,26 @@ class SiteAuditorTest extends TestCase
         $this->assertFalse($a['unverified']);
         $this->assertFalse($a['reachable']);
     }
+
+    public function test_extracts_title_and_description(): void
+    {
+        Http::fake(['*' => Http::response(
+            '<html><head><title> Pet Feliz | Banho &amp; Tosa em Ribeirão </title>'
+            .'<meta name="description" content="Cuidamos do seu pet com carinho desde 2010."></head></html>'
+        )]);
+
+        $a = app(SiteAuditor::class)->audit('https://petfeliz.com.br');
+
+        $this->assertSame('Pet Feliz | Banho & Tosa em Ribeirão', $a['site_title']);
+        $this->assertSame('Cuidamos do seu pet com carinho desde 2010.', $a['site_description']);
+    }
+
+    public function test_long_description_is_truncated(): void
+    {
+        Http::fake(['*' => Http::response('<meta name="description" content="'.str_repeat('a', 400).'">')]);
+
+        $a = app(SiteAuditor::class)->audit('https://x.com.br');
+
+        $this->assertSame(160, mb_strlen($a['site_description']));
+    }
 }

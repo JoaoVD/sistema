@@ -108,4 +108,48 @@ class MessageComposerTest extends TestCase
 
         $this->assertSame([], $this->contexts[0]['signals']);
     }
+
+    public function test_facts_include_rating_neighborhood_and_site(): void
+    {
+        $this->fakeWriter();
+        $city = City::factory()->create(['name' => 'Ribeirão Preto']);
+        $lead = Lead::factory()->for($city)->create([
+            'rating' => 4.8, 'reviews_count' => 290,
+            'address' => 'R. Garibaldi, 1200 - Jardim Sumaré, Ribeirão Preto - SP, 14025-190, Brasil',
+            'audit' => ['has_site' => true, 'reachable' => true, 'https' => true, 'mobile_viewport' => true,
+                'copyright_year' => null, 'third_party' => [], 'error' => null,
+                'site_title' => 'Pet Feliz | Banho e Tosa', 'site_description' => 'Cuidamos do seu pet com carinho.'],
+        ]);
+
+        app(MessageComposer::class)->compose($lead);
+
+        $facts = $this->contexts[0]['facts'];
+        $this->assertContains('nota 4,8 no Google com 290 avaliações', $facts);
+        $this->assertContains('fica no bairro Jardim Sumaré', $facts);
+        $this->assertContains('título do site: "Pet Feliz | Banho e Tosa"', $facts);
+        $this->assertContains('descrição do site: "Cuidamos do seu pet com carinho."', $facts);
+    }
+
+    public function test_low_or_thin_rating_is_not_a_fact(): void
+    {
+        $this->fakeWriter();
+        $low = Lead::factory()->create(['rating' => 3.6, 'reviews_count' => 80, 'address' => null]);
+        $thin = Lead::factory()->create(['rating' => 5.0, 'reviews_count' => 3, 'address' => null]);
+
+        app(MessageComposer::class)->compose($low);
+        app(MessageComposer::class)->compose($thin);
+
+        $this->assertSame([], $this->contexts[0]['facts']);
+        $this->assertSame([], $this->contexts[1]['facts']);
+    }
+
+    public function test_sender_name_comes_from_config(): void
+    {
+        config(['prospect.sender_name' => 'João Vitor']);
+        $this->fakeWriter();
+
+        app(MessageComposer::class)->compose(Lead::factory()->create());
+
+        $this->assertSame('João Vitor', $this->contexts[0]['sender_name']);
+    }
 }
