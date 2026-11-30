@@ -39,7 +39,7 @@ class LeadController extends Controller
             'cities' => City::orderBy('name')->get(),
             'niches' => Niche::cases(),
             'statuses' => LeadStatus::cases(),
-            'sentToday' => Lead::sentToday()->count(),
+            'sentToday' => Lead::messagesSentToday(),
             'dailyCap' => (int) config('prospect.daily_cap'),
             'semWhatsapp' => Lead::where('phone_type', '!=', PhoneType::Celular)->count(),
             'readyToSend' => Lead::where('status', LeadStatus::Novo)->where('phone_type', PhoneType::Celular)->whereNotNull('message')->count(),
@@ -66,6 +66,9 @@ class LeadController extends Controller
 
         DB::transaction(function () use ($lead, $status) {
             $lead->update(['status' => $status, 'status_changed_at' => now()]);
+            if ($status === LeadStatus::Enviado && ! $lead->sent_at) {
+                $lead->update(['sent_at' => now()]);
+            }
             if ($status === LeadStatus::NaoContatar && $lead->phone_e164) {
                 BlockedPhone::firstOrCreate(['phone_e164' => $lead->phone_e164]);
             }
@@ -88,7 +91,7 @@ class LeadController extends Controller
             if ($fresh->status !== LeadStatus::Novo) {
                 return 'Este lead já foi enviado.';
             }
-            if (Lead::sentToday()->count() >= $cap) {
+            if (Lead::messagesSentToday() >= $cap) {
                 return "Limite diário de {$cap} envios atingido. Volte amanhã.";
             }
 

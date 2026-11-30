@@ -128,4 +128,27 @@ class LeadPanelTest extends TestCase
     {
         $this->get('/')->assertRedirect('/leads');
     }
+
+    public function test_send_cap_counts_followups(): void
+    {
+        Lead::factory()->count(15)->create(['status' => LeadStatus::Enviado, 'sent_at' => now()]);
+        Lead::factory()->count(5)->create(['status' => LeadStatus::Enviado, 'sent_at' => now()->subDays(5), 'followup_sent_at' => now()]);
+        $lead = $this->readyLead();
+
+        $this->from('/leads')->post("/leads/{$lead->id}/send")->assertSessionHasErrors('send');
+        $this->assertSame(LeadStatus::Novo, $lead->refresh()->status);
+    }
+
+    public function test_manual_enviado_sets_sent_at(): void
+    {
+        $lead = $this->readyLead();
+
+        $this->patch("/leads/{$lead->id}/status", ['status' => 'enviado']);
+        $first = $lead->refresh()->sent_at;
+        $this->assertNotNull($first);
+
+        $this->travel(2)->hours();
+        $this->patch("/leads/{$lead->id}/status", ['status' => 'enviado']);
+        $this->assertTrue($lead->refresh()->sent_at->equalTo($first));
+    }
 }

@@ -25,6 +25,7 @@ class Lead extends Model
             'audit' => 'array',
             'audited_at' => 'datetime',
             'sent_at' => 'datetime',
+            'followup_sent_at' => 'datetime',
             'status_changed_at' => 'datetime',
             'rating' => 'float',
         ];
@@ -43,5 +44,40 @@ class Lead extends Model
     public function scopeSentToday(Builder $query): Builder
     {
         return $query->whereBetween('sent_at', [now()->startOfDay(), now()->endOfDay()]);
+    }
+
+    /** Mensagens que saíram do número hoje: primeiras mensagens + acompanhamentos. */
+    public static function messagesSentToday(): int
+    {
+        $today = [now()->startOfDay(), now()->endOfDay()];
+
+        return static::whereBetween('sent_at', $today)->count()
+            + static::whereBetween('followup_sent_at', $today)->count();
+    }
+
+    /** 1ª mensagem enviada há 3+ dias de calendário, sem resposta e sem acompanhamento. */
+    public function scopeFollowUpDue(Builder $query): Builder
+    {
+        return $query->where('status', LeadStatus::Enviado)
+            ->whereNull('followup_sent_at')
+            ->where('sent_at', '<', today()->subDays(2));
+    }
+
+    /** Acompanhamento enviado há 4+ dias de calendário sem resposta. */
+    public function scopeSuggestLost(Builder $query): Builder
+    {
+        return $query->where('status', LeadStatus::Enviado)
+            ->where('followup_sent_at', '<', today()->subDays(3));
+    }
+
+    public function scopeReadyToSend(Builder $query): Builder
+    {
+        return $query->where('status', LeadStatus::Novo)
+            ->where('phone_type', PhoneType::Celular)
+            ->whereNotNull('message')
+            ->whereNotExists(fn ($q) => $q->selectRaw(1)->from('blocked_phones')
+                ->whereColumn('blocked_phones.phone_e164', 'leads.phone_e164'))
+            ->orderByDesc('score')
+            ->orderBy('id');
     }
 }
