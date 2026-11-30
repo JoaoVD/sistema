@@ -11,6 +11,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(\App\Services\Messages\MessageWriter::class, function () {
+            return new \App\Services\Messages\ClaudeMessageWriter(
+                new \Anthropic\Client(apiKey: config('services.anthropic.key'))
+            );
+        });
         //
     }
 
