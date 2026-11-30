@@ -124,9 +124,9 @@ class LeadPanelTest extends TestCase
         $this->get('/leads')->assertOk()->assertSee('Enviados hoje: 3/20');
     }
 
-    public function test_root_redirects_to_leads(): void
+    public function test_root_redirects_to_hoje(): void
     {
-        $this->get('/')->assertRedirect('/leads');
+        $this->get('/')->assertRedirect('/hoje');
     }
 
     public function test_send_cap_counts_followups(): void

@@ -34,7 +34,8 @@
 <body>
 <header>
     <strong>Painel de Prospecção</strong>
-    <a href="{{ url('/leads') }}">Leads</a>
+    <a href="{{ url('/hoje') }}">Hoje</a>
+    <a href="{{ url('/leads') }}">Todos os leads</a>
     <a href="{{ url('/cities') }}">Cidades</a>
 </header>
 <main>

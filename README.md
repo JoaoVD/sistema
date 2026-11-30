@@ -53,7 +53,12 @@ O `--seed` cria as cidades: Ribeirão Preto, Sertãozinho, Cravinhos, Jardinópo
    ```bash
    php artisan serve
    ```
-   O endereço é http://127.0.0.1:8000. Deixe o WhatsApp Web logado no navegador.
+   O endereço é http://127.0.0.1:8000, que abre a tela **Hoje**. Deixe o WhatsApp Web logado no navegador.
+
+   A tela Hoje mostra, nesta ordem, o que fazer no dia:
+   - **Responderam:** trate primeiro.
+   - **Acompanhamentos:** a 2ª mensagem, 3 dias depois da 1ª, gerada com um clique e enviada uma única vez.
+   - **Novos para enviar:** até completar o limite de 20 mensagens do dia, que conta as 1ªs mensagens e os acompanhamentos.
 3. Revise a mensagem (clique em "editar" se quiser mudar o texto) e clique em **Enviar no WhatsApp**. O WhatsApp Web abre com o texto pronto e você confirma o envio lá.
 4. Quando alguém responder, mude o status para `respondeu`. Se a pessoa pedir para sair, use `nao_contatar`: o número é bloqueado para sempre.
 5. Os leads **sem WhatsApp** (só telefone fixo) aparecem no filtro "Canal → Sem WhatsApp", com link do site, da rede social e do Maps, para você abordar por Instagram ou ligação.
