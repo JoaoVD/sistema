@@ -14,3 +14,7 @@ Route::post('/leads/{lead}/send', [LeadController::class, 'send'])->name('leads.
 Route::get('/cities', [\App\Http\Controllers\CityController::class, 'index'])->name('cities.index');
 Route::post('/cities', [\App\Http\Controllers\CityController::class, 'store'])->name('cities.store');
 Route::patch('/cities/{city}/toggle', [\App\Http\Controllers\CityController::class, 'toggle'])->name('cities.toggle');
+
+Route::post('/leads/{lead}/followup/generate', [\App\Http\Controllers\FollowUpController::class, 'generate'])->name('followup.generate');
+Route::patch('/leads/{lead}/followup', [\App\Http\Controllers\FollowUpController::class, 'update'])->name('followup.update');
+Route::post('/leads/{lead}/followup/send', [\App\Http\Controllers\FollowUpController::class, 'send'])->name('followup.send');

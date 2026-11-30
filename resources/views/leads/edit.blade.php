@@ -10,4 +10,13 @@
     <textarea name="message" rows="10" style="width:100%;max-width:640px">{{ old('message', $lead->message) }}</textarea><br>
     <button class="btn" style="margin-top:8px">Salvar mensagem</button>
 </form>
+
+@if ($lead->followup_message)
+    <h3 style="margin-top:24px">2ª mensagem (acompanhamento)</h3>
+    <form method="post" action="{{ route('followup.update', $lead) }}">
+        @csrf @method('patch')
+        <textarea name="followup_message" rows="6" style="width:100%;max-width:640px">{{ old('followup_message', $lead->followup_message) }}</textarea><br>
+        <button class="btn" style="margin-top:8px">Salvar 2ª mensagem</button>
+    </form>
+@endif
 @endsection
