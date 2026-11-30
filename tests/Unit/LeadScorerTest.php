@@ -56,4 +56,9 @@ class LeadScorerTest extends TestCase
         $this->assertSame(65, (new LeadScorer)->score($audit));
         $this->assertSame(70, (new LeadScorer)->score($audit2));
     }
+
+    public function test_unverified_site_scores_nothing_for_reachability(): void
+    {
+        $this->assertSame(0, (new LeadScorer)->score(['reachable' => false, 'unverified' => true] + $this->defaults));
+    }
 }

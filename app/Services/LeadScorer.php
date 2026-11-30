@@ -14,7 +14,7 @@ class LeadScorer
 
         if (! $hasSite) {
             $score += 40;
-        } elseif (! $reachable) {
+        } elseif (! $reachable && ! ($audit['unverified'] ?? false)) {
             $score += 35;
         }
 

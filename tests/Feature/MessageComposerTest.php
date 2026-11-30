@@ -95,4 +95,17 @@ class MessageComposerTest extends TestCase
         $this->expectException(RuntimeException::class);
         app(MessageComposer::class)->compose($lead);
     }
+
+    public function test_unverified_site_gives_no_pain_signal(): void
+    {
+        $this->fakeWriter();
+        $lead = Lead::factory()->create(['audit' => [
+            'has_site' => true, 'reachable' => false, 'unverified' => true, 'https' => false, 'mobile_viewport' => false,
+            'copyright_year' => null, 'third_party' => [], 'error' => 'HTTP 403',
+        ]]);
+
+        app(MessageComposer::class)->compose($lead);
+
+        $this->assertSame([], $this->contexts[0]['signals']);
+    }
 }

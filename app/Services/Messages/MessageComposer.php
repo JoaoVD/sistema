@@ -53,7 +53,9 @@ class MessageComposer
         if (! ($audit['has_site'] ?? false)) {
             $signals[] = isset($audit['social']) ? 'não tem site próprio, só rede social' : 'não tem site';
         } elseif (! ($audit['reachable'] ?? false)) {
-            $signals[] = 'o site não está abrindo';
+            if (! ($audit['unverified'] ?? false)) {
+                $signals[] = 'o site não está abrindo';
+            }
         } else {
             if (! ($audit['mobile_viewport'] ?? false)) {
                 $signals[] = 'site não se adapta ao celular';

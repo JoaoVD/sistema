@@ -30,6 +30,9 @@ class ProspectRunTest extends TestCase
             public function import(Niche $niche, City $city): array
             {
                 $this->test->importedCities[] = $city->name;
+                if ($city->name === 'Quebrada') {
+                    throw new \RuntimeException('Google Places respondeu 429');
+                }
 
                 return ['created' => 1, 'updated' => 0, 'skipped_blocked' => 0];
             }
@@ -123,5 +126,20 @@ class ProspectRunTest extends TestCase
     public function test_invalid_niche_fails(): void
     {
         $this->artisan('prospect:run', ['niche' => 'padaria'])->assertExitCode(1);
+    }
+
+    public function test_places_error_on_one_city_does_not_abort_run(): void
+    {
+        $this->writer(fn () => 'Oi!');
+        City::factory()->create(['name' => 'Quebrada']);
+        $ok = City::factory()->create(['name' => 'Serrana']);
+        $lead = Lead::factory()->for($ok)->create(['niche' => Niche::Petshop]);
+
+        $this->artisan('prospect:run', ['niche' => 'petshop'])
+            ->expectsOutputToContain('429')
+            ->assertExitCode(0);
+
+        $this->assertContains('Serrana', $this->importedCities);
+        $this->assertNotNull($lead->refresh()->message);
     }
 }

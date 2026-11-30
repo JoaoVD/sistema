@@ -47,4 +47,13 @@ class SchemaTest extends TestCase
 
         $this->assertSame(1, Lead::sentToday()->count());
     }
+
+    public function test_sent_today_uses_sao_paulo_day(): void
+    {
+        // 22:00 em São Paulo = 01:00 UTC do dia seguinte
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-01 01:00:00', 'UTC'));
+        Lead::factory()->create(['sent_at' => \Illuminate\Support\Carbon::parse('2026-11-30 20:00:00', 'America/Sao_Paulo')]);
+
+        $this->assertSame(1, Lead::sentToday()->count());
+    }
 }

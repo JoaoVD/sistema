@@ -41,7 +41,13 @@ class ProspectRun extends Command
 
             foreach ($cities as $city) {
                 $this->info("Buscando {$niche->value} em {$city->name}...");
-                $r = $importer->import($niche, $city);
+                try {
+                    $r = $importer->import($niche, $city);
+                } catch (Throwable $e) {
+                    $stats['failures']++;
+                    $this->warn("Falha na busca em {$city->name}: {$e->getMessage()}");
+                    continue;
+                }
                 foreach (['created', 'updated', 'skipped_blocked'] as $k) {
                     $stats[$k] += $r[$k];
                 }

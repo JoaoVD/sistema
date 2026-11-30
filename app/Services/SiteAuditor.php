@@ -16,7 +16,7 @@ class SiteAuditor
     {
         $result = [
             'has_site' => false, 'reachable' => false, 'https' => false, 'mobile_viewport' => false,
-            'copyright_year' => null, 'third_party' => [], 'error' => null,
+            'copyright_year' => null, 'third_party' => [], 'error' => null, 'unverified' => false,
         ];
 
         $url = trim((string) $url);
@@ -51,6 +51,8 @@ class SiteAuditor
                 ->get($url);
         } catch (Throwable $e) {
             $result['error'] = mb_substr($e->getMessage(), 0, 200);
+            // Erro de certificado: não dá para afirmar que o site "não abre" para quem visita.
+            $result['unverified'] = (bool) preg_match('/ssl|certificate|cURL error (35|51|58|60)\b/i', $e->getMessage());
             $result['third_party'] = $this->thirdParty($url, '');
 
             return $result;
@@ -58,6 +60,8 @@ class SiteAuditor
 
         if ($response->status() >= 400) {
             $result['error'] = 'HTTP '.$response->status();
+            // 401/403/429/503 costumam ser bloqueio anti-robô (Cloudflare/WAF): o site pode abrir para pessoas.
+            $result['unverified'] = in_array($response->status(), [401, 403, 406, 429, 503], true);
             $result['third_party'] = $this->thirdParty($url, '');
 
             return $result;

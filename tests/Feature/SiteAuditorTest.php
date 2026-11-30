@@ -74,4 +74,33 @@ class SiteAuditorTest extends TestCase
 
         $this->assertSame(['Anota AI'], $a['third_party']);
     }
+
+    public function test_waf_block_is_unverified_not_unreachable_signal(): void
+    {
+        Http::fake(['*' => Http::response('blocked', 403)]);
+
+        $a = app(SiteAuditor::class)->audit('https://protegido.com.br');
+
+        $this->assertTrue($a['unverified']);
+        $this->assertFalse($a['reachable']);
+    }
+
+    public function test_ssl_error_is_unverified(): void
+    {
+        Http::fake(['*' => fn () => throw new ConnectionException('cURL error 60: SSL certificate problem')]);
+
+        $a = app(SiteAuditor::class)->audit('https://ssl.com.br');
+
+        $this->assertTrue($a['unverified']);
+    }
+
+    public function test_dns_failure_is_verified_unreachable(): void
+    {
+        Http::fake(['*' => fn () => throw new ConnectionException('cURL error 6: Could not resolve host')]);
+
+        $a = app(SiteAuditor::class)->audit('https://sumiu.com.br');
+
+        $this->assertFalse($a['unverified']);
+        $this->assertFalse($a['reachable']);
+    }
 }
