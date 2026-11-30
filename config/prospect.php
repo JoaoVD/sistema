@@ -5,8 +5,15 @@ return [
 
     'optout_line' => 'Se preferir não receber mais mensagens minhas, é só responder SAIR.',
 
-    // domínio => rótulo (preenchido na Task 4)
-    'third_party' => [],
+    // domínio => rótulo. Lista inicial: o dono deve conferir/completar.
+    'third_party' => [
+        'goomer.app' => 'Goomer',
+        'anota.ai' => 'Anota AI',
+        'cardapioweb.com' => 'Cardápio Web',
+        'ifood.com.br' => 'iFood',
+        'saipos.com' => 'Saipos',
+        'simples.vet' => 'SimplesVet',
+    ],
 
     'google_places_key' => env('GOOGLE_PLACES_API_KEY'),
 ];
