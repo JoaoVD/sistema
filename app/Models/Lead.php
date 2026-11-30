@@ -60,7 +60,11 @@ class Lead extends Model
     {
         return $query->where('status', LeadStatus::Enviado)
             ->whereNull('followup_sent_at')
-            ->where('sent_at', '<', today()->subDays(2));
+            ->where('sent_at', '<', today()->subDays(2))
+            ->where('phone_type', PhoneType::Celular)
+            ->whereNotNull('phone_e164')
+            ->whereNotExists(fn ($q) => $q->selectRaw(1)->from('blocked_phones')
+                ->whereColumn('blocked_phones.phone_e164', 'leads.phone_e164'));
     }
 
     /** Acompanhamento enviado há 4+ dias de calendário sem resposta. */

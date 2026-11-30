@@ -61,4 +61,17 @@ class FollowUpScheduleTest extends TestCase
 
         $this->assertSame([80, 30], Lead::readyToSend()->pluck('score')->all());
     }
+
+    public function test_followup_due_excludes_leads_without_whatsapp_or_blocked(): void
+    {
+        $ok = Lead::factory()->create(['status' => LeadStatus::Enviado, 'sent_at' => $this->at('2026-11-25 10:00')]);
+        Lead::factory()->create(['status' => LeadStatus::Enviado, 'sent_at' => $this->at('2026-11-25 10:00'),
+            'phone_type' => \App\Enums\PhoneType::Fixo, 'phone_e164' => '551636101234']);
+        Lead::factory()->create(['status' => LeadStatus::Enviado, 'sent_at' => $this->at('2026-11-25 10:00'),
+            'phone_type' => \App\Enums\PhoneType::Nenhum, 'phone_e164' => null]);
+        $blocked = Lead::factory()->create(['status' => LeadStatus::Enviado, 'sent_at' => $this->at('2026-11-25 10:00')]);
+        BlockedPhone::create(['phone_e164' => $blocked->phone_e164]);
+
+        $this->assertSame([$ok->id], Lead::followUpDue()->pluck('id')->all());
+    }
 }
