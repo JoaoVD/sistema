@@ -1,58 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Painel de Prospecção
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Busca pet shops e restaurantes de Ribeirão Preto e região no Google, analisa o site de cada um, pontua quem mais precisa de site ou sistema, gera uma mensagem personalizada com o Claude e deixa você enviar pelo WhatsApp Web com um clique.
 
-## About Laravel
+Nada é enviado sozinho: toda mensagem passa pela sua revisão e pelo seu clique. O painel limita os envios a 20 por dia, para proteger o seu número.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requisitos
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3 ou mais novo, com Composer
+- MySQL (ou SQLite para testar)
+- Chave da API do Google Places (New), criada no Google Cloud
+- Chave da API do Claude, criada em console.anthropic.com
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/JoaoVD/sistema.git
+cd sistema
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+No `.env`, configure o banco (`DB_CONNECTION=mysql`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) e preencha:
 
-## Contributing
+```
+GOOGLE_PLACES_API_KEY=...
+ANTHROPIC_API_KEY=...
+PROSPECT_DAILY_CAP=20
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Depois:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+O `--seed` cria as cidades: Ribeirão Preto, Sertãozinho, Cravinhos, Jardinópolis, Brodowski e Serrana. Você pode editar a lista em `/cities`.
 
-## Security Vulnerabilities
+## Uso no dia a dia
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Busque e prepare os leads:
+   ```bash
+   php artisan prospect:run petshop
+   php artisan prospect:run restaurante
+   ```
+   Opções:
+   - `--city="Serrana"`: busca só nessa cidade.
+   - `--skip-search`: não busca de novo no Google, só analisa e gera as mensagens que faltam.
+   - `--limit=50`: limita quantas mensagens são geradas nessa rodada.
+2. Abra o painel:
+   ```bash
+   php artisan serve
+   ```
+   O endereço é http://127.0.0.1:8000. Deixe o WhatsApp Web logado no navegador.
+3. Revise a mensagem (clique em "editar" se quiser mudar o texto) e clique em **Enviar no WhatsApp**. O WhatsApp Web abre com o texto pronto e você confirma o envio lá.
+4. Quando alguém responder, mude o status para `respondeu`. Se a pessoa pedir para sair, use `nao_contatar`: o número é bloqueado para sempre.
+5. Os leads **sem WhatsApp** (só telefone fixo) aparecem no filtro "Canal → Sem WhatsApp", com link do site, da rede social e do Maps, para você abordar por Instagram ou ligação.
 
-## License
+## Custos
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Google Places:** cada rodada faz até 3 consultas por cidade. Confira a cota gratuita atual no Google Cloud.
+- **Claude:** uma chamada por mensagem gerada, ao custo de centavos.
+
+## Testes
+
+```bash
+php artisan test
+```
+
+## Configuração
+
+O arquivo `config/prospect.php` guarda:
+
+- a linha de descadastro;
+- o limite diário de envios;
+- a lista de sistemas de terceiros que o painel detecta nos sites (Goomer, Anota AI, iFood, SimplesVet etc.). Complete essa lista com os sistemas que você vê na região.
+
+O texto-base das mensagens está em `resources/prompts/message_system.md`.

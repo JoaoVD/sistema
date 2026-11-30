@@ -10,3 +10,7 @@ Route::get('/leads/{lead}/edit', [LeadController::class, 'edit'])->name('leads.e
 Route::patch('/leads/{lead}/message', [LeadController::class, 'updateMessage'])->name('leads.message');
 Route::patch('/leads/{lead}/status', [LeadController::class, 'updateStatus'])->name('leads.status');
 Route::post('/leads/{lead}/send', [LeadController::class, 'send'])->name('leads.send');
+
+Route::get('/cities', [\App\Http\Controllers\CityController::class, 'index'])->name('cities.index');
+Route::post('/cities', [\App\Http\Controllers\CityController::class, 'store'])->name('cities.store');
+Route::patch('/cities/{city}/toggle', [\App\Http\Controllers\CityController::class, 'toggle'])->name('cities.toggle');
